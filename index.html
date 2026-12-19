@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade Lab: Browser Games by Shisht</title>
+<meta name="description" content="Five interactive browser games built with vanilla JavaScript and Canvas. No installs, no build step.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow">Vanilla JS · Canvas · Zero dependencies</p>
+  <h1>Arcade Lab</h1>
+  <p class="sub">Five small games, built to be played in the browser and read in an interview. Each one shows a different idea: a game loop, collision physics, tile merging, flood fill, and reaction timing.</p>
+  <div class="hero-actions">
+    <a class="btn primary" href="#play">Start playing</a>
+    <a class="btn" href="https://github.com/shisht04" target="_blank" rel="noopener">GitHub profile</a>
+  </div>
+</header>
+
+<main id="play">
+  <nav class="game-picker" aria-label="Choose a game">
+    <button class="pick active" data-game="snake"><span>🐍</span>Neon Snake<small>Canvas loop + speed ramp</small></button>
+    <button class="pick" data-game="breakout"><span>🧱</span>Breakout<small>Physics + particles</small></button>
+    <button class="pick" data-game="g2048"><span>🔢</span>2048<small>Merge logic</small></button>
+    <button class="pick" data-game="mines"><span>💣</span>Minesweeper<small>Flood fill reveal</small></button>
+    <button class="pick" data-game="aim"><span>🎯</span>Aim Trainer<small>30s reflex test</small></button>
+  </nav>
+
+  <!-- SNAKE -->
+  <section class="panel active" id="panel-snake">
+    <div class="panel-head">
+      <div><h2>Neon Snake</h2><p>Arrow keys, WASD, swipe, or the pad. Golden apples are worth 5 and disappear fast.</p></div>
+      <div class="scores"><div>Score<b id="snake-score">0</b></div><div>Best<b id="snake-best">0</b></div></div>
+    </div>
+    <canvas id="snake-canvas" width="420" height="420"></canvas>
+    <p class="status" id="snake-status">Press Start, then steer with arrow keys.</p>
+    <div class="controls">
+      <button class="btn primary" id="snake-start">Start</button>
+      <button class="btn" id="snake-pause">Pause</button>
+    </div>
+    <div class="dpad" aria-label="Snake direction pad">
+      <span></span><button data-dir="up">↑</button><span></span>
+      <button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button>
+    </div>
+  </section>
+
+  <!-- BREAKOUT -->
+  <section class="panel" id="panel-breakout">
+    <div class="panel-head">
+      <div><h2>Breakout</h2><p>Move the paddle with mouse, touch, or arrow keys. Clear the wall to level up. The ball speeds up each level.</p></div>
+      <div class="scores"><div>Score<b id="br-score">0</b></div><div>Lives<b id="br-lives">3</b></div><div>Level<b id="br-level">1</b></div></div>
+    </div>
+    <canvas id="br-canvas" width="520" height="380"></canvas>
+    <p class="status" id="br-status">Press Start. Click or tap the board to launch the ball.</p>
+    <div class="controls"><button class="btn primary" id="br-start">Start</button></div>
+  </section>
+
+  <!-- 2048 -->
+  <section class="panel" id="panel-g2048">
+    <div class="panel-head">
+      <div><h2>2048</h2><p>Arrow keys, WASD, swipe, or buttons. Same tiles merge. Reach 2048 if you can.</p></div>
+      <div class="scores"><div>Score<b id="g-score">0</b></div><div>Best<b id="g-best">0</b></div></div>
+    </div>
+    <div id="g-board" aria-label="2048 board"></div>
+    <p class="status" id="g-status">Good luck. Corner strategy helps.</p>
+    <div class="controls">
+      <button class="btn primary" id="g-new">New game</button>
+      <button class="btn" data-move="up">↑</button>
+      <button class="btn" data-move="left">←</button>
+      <button class="btn" data-move="down">↓</button>
+      <button class="btn" data-move="right">→</button>
+    </div>
+  </section>
+
+  <!-- MINESWEEPER -->
+  <section class="panel" id="panel-mines">
+    <div class="panel-head">
+      <div><h2>Minesweeper</h2><p>9 by 9 board, 10 mines. First click is always safe. Right click or Flag mode to mark a mine.</p></div>
+      <div class="scores"><div>Mines left<b id="m-left">10</b></div><div>Time<b id="m-time">0s</b></div></div>
+    </div>
+    <div id="m-board" aria-label="Minesweeper board"></div>
+    <p class="status" id="m-status">Click any tile to begin.</p>
+    <div class="controls">
+      <button class="btn primary" id="m-new">New game</button>
+      <button class="btn" id="m-flag">Flag mode: off</button>
+    </div>
+  </section>
+
+  <!-- AIM -->
+  <section class="panel" id="panel-aim">
+    <div class="panel-head">
+      <div><h2>Aim Trainer</h2><p>Hit as many targets as you can in 30 seconds. Targets shrink as your streak grows.</p></div>
+      <div class="scores"><div>Hits<b id="a-hits">0</b></div><div>Accuracy<b id="a-acc">-</b></div><div>Time<b id="a-time">30</b></div><div>Best<b id="a-best">0</b></div></div>
+    </div>
+    <div id="a-arena"><p id="a-arena-text">Press Start, then click the targets.</p></div>
+    <p class="status" id="a-status">Misses count against accuracy, so do not spam click.</p>
+    <div class="controls"><button class="btn primary" id="a-start">Start 30s run</button></div>
+  </section>
+
+  <section class="about">
+    <h2>How it is built</h2>
+    <div class="cards">
+      <article><h3>No framework, on purpose</h3><p>Plain HTML, CSS and JavaScript. The whole site is three files, so GitHub Pages can host it free with no build step.</p></article>
+      <article><h3>State you can explain</h3><p>Each game keeps its state in one small object. High scores persist in localStorage. Nothing is sent to a server.</p></article>
+      <article><h3>Works on a phone</h3><p>Touch controls, swipe support and responsive boards, because a portfolio link usually gets opened on mobile first.</p></article>
+    </div>
+  </section>
+</main>
+<footer>Built by Shisht Tiwari · <a href="https://github.com/shisht04" target="_blank" rel="noopener">github.com/shisht04</a></footer>
+<script src="app.js"></script>
+</body>
+</html>
