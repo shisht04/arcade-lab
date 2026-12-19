@@ -67,3 +67,7 @@ canvas{max-width:100%;height:auto;background:#0a0e13;border:1px solid var(--bord
 .cards h3{margin:0 0 6px}.cards p{margin:0;color:var(--muted)}
 footer{text-align:center;color:var(--muted);padding:28px 20px 40px}
 @media(max-width:560px){.panel{padding:16px}.panel-head{flex-direction:column}.scores{flex-wrap:wrap}}
+
+.gl-wrap{max-width:680px;height:420px;margin:18px auto 6px;background:#070b12;border:1px solid var(--border);border-radius:16px;overflow:hidden;touch-action:none;position:relative}
+.gl-wrap canvas{display:block;width:100%;height:100%;margin:0;border:0;border-radius:0}
+@media(max-width:560px){.gl-wrap{height:340px}}

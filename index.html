@@ -10,9 +10,9 @@
 </head>
 <body>
 <header class="hero">
-  <p class="eyebrow">Vanilla JS · Canvas · Zero dependencies</p>
+  <p class="eyebrow">Three.js 3D · Canvas · Free on GitHub Pages</p>
   <h1>Arcade Lab</h1>
-  <p class="sub">Five small games, built to be played in the browser and read in an interview. Each one shows a different idea: a game loop, collision physics, tile merging, flood fill, and reaction timing.</p>
+  <p class="sub">Nine games, from a 3D endless runner and a 3D stacking tower to the classics. Built to be played in the browser and read in an interview.</p>
   <div class="hero-actions">
     <a class="btn primary" href="#play">Start playing</a>
     <a class="btn" href="https://github.com/shisht04" target="_blank" rel="noopener">GitHub profile</a>
@@ -21,15 +21,70 @@
 
 <main id="play">
   <nav class="game-picker" aria-label="Choose a game">
-    <button class="pick active" data-game="snake"><span>🐍</span>Neon Snake<small>Canvas loop + speed ramp</small></button>
+    <button class="pick active" data-game="runner"><span>🏃</span>Neon Rush 3D<small>Endless runner</small></button>
+    <button class="pick" data-game="stack"><span>🗼</span>Stack Tower 3D<small>Timing tower</small></button>
+    <button class="pick" data-game="dash"><span>🟩</span>Neon Dash<small>One-button jumper</small></button>
+    <button class="pick" data-game="racer"><span>🏎️</span>Turbo Racer<small>Pseudo-3D road</small></button>
+    <button class="pick" data-game="snake"><span>🐍</span>Neon Snake<small>Canvas loop + speed ramp</small></button>
     <button class="pick" data-game="breakout"><span>🧱</span>Breakout<small>Physics + particles</small></button>
     <button class="pick" data-game="g2048"><span>🔢</span>2048<small>Merge logic</small></button>
     <button class="pick" data-game="mines"><span>💣</span>Minesweeper<small>Flood fill reveal</small></button>
     <button class="pick" data-game="aim"><span>🎯</span>Aim Trainer<small>30s reflex test</small></button>
   </nav>
 
+  <!-- 3D RUNNER -->
+  <section class="panel active" id="panel-runner">
+    <div class="panel-head">
+      <div><h2>Neon Rush 3D</h2><p>Three lanes, full speed. Left and right to switch lanes, up or space to jump barriers, down to slide under gates. Grab the gold coins.</p></div>
+      <div class="scores"><div>Score<b id="run-score">0</b></div><div>Coins<b id="run-coins">0</b></div><div>Best<b id="run-best">0</b></div></div>
+    </div>
+    <div class="gl-wrap" id="run-wrap"></div>
+    <p class="status" id="run-status">Press Start. Swipe works on mobile.</p>
+    <div class="controls">
+      <button class="btn primary" id="run-start">Start run</button>
+      <button class="btn" data-run="left">←</button>
+      <button class="btn" data-run="jump">Jump</button>
+      <button class="btn" data-run="slide">Slide</button>
+      <button class="btn" data-run="right">→</button>
+    </div>
+  </section>
+
+  <!-- 3D STACK -->
+  <section class="panel" id="panel-stack">
+    <div class="panel-head">
+      <div><h2>Stack Tower 3D</h2><p>The block slides back and forth. Click, tap, or press space to drop it. Whatever hangs off gets cut. How tall can you go?</p></div>
+      <div class="scores"><div>Height<b id="stack-score">0</b></div><div>Best<b id="stack-best">0</b></div></div>
+    </div>
+    <div class="gl-wrap" id="stack-wrap"></div>
+    <p class="status" id="stack-status">Press Start, then drop the moving block.</p>
+    <div class="controls"><button class="btn primary" id="stack-start">Start stacking</button>
+    <button class="btn" id="stack-drop">Drop block</button></div>
+  </section>
+
+  <!-- NEON DASH -->
+  <section class="panel" id="panel-dash">
+    <div class="panel-head">
+      <div><h2>Neon Dash</h2><p>One button. Space, click, or tap to jump the spikes. It gets faster the longer you survive.</p></div>
+      <div class="scores"><div>Distance<b id="dash-score">0m</b></div><div>Best<b id="dash-best">0m</b></div><div>Tries<b id="dash-tries">0</b></div></div>
+    </div>
+    <canvas id="dash-canvas" width="640" height="300"></canvas>
+    <p class="status" id="dash-status">Press Start, then jump.</p>
+    <div class="controls"><button class="btn primary" id="dash-start">Start</button></div>
+  </section>
+
+  <!-- RACER -->
+  <section class="panel" id="panel-racer">
+    <div class="panel-head">
+      <div><h2>Turbo Racer</h2><p>Steer with left and right or A and D, hold up to boost. Dodge the traffic, near misses give bonus points.</p></div>
+      <div class="scores"><div>Score<b id="race-score">0</b></div><div>Speed<b id="race-speed">0</b></div><div>Best<b id="race-best">0</b></div></div>
+    </div>
+    <canvas id="race-canvas" width="640" height="400"></canvas>
+    <p class="status" id="race-status">Press Start. On mobile, hold the left or right side of the road.</p>
+    <div class="controls"><button class="btn primary" id="race-start">Start engine</button></div>
+  </section>
+
   <!-- SNAKE -->
-  <section class="panel active" id="panel-snake">
+  <section class="panel" id="panel-snake">
     <div class="panel-head">
       <div><h2>Neon Snake</h2><p>Arrow keys, WASD, swipe, or the pad. Golden apples are worth 5 and disappear fast.</p></div>
       <div class="scores"><div>Score<b id="snake-score">0</b></div><div>Best<b id="snake-best">0</b></div></div>
@@ -102,13 +157,15 @@
   <section class="about">
     <h2>How it is built</h2>
     <div class="cards">
-      <article><h3>No framework, on purpose</h3><p>Plain HTML, CSS and JavaScript. The whole site is three files, so GitHub Pages can host it free with no build step.</p></article>
+      <article><h3>Real 3D, still free to host</h3><p>The runner and stacking tower use Three.js and WebGL. Everything else is plain Canvas. GitHub Pages hosts the whole thing free with no build step.</p></article>
       <article><h3>State you can explain</h3><p>Each game keeps its state in one small object. High scores persist in localStorage. Nothing is sent to a server.</p></article>
       <article><h3>Works on a phone</h3><p>Touch controls, swipe support and responsive boards, because a portfolio link usually gets opened on mobile first.</p></article>
     </div>
   </section>
 </main>
 <footer>Built by Shisht Tiwari · <a href="https://github.com/shisht04" target="_blank" rel="noopener">github.com/shisht04</a></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="app.js"></script>
+<script src="games2.js"></script>
 </body>
 </html>

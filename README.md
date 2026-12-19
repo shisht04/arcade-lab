@@ -1,6 +1,6 @@
 # Arcade Lab
 
-Five browser games I built with plain HTML, CSS and JavaScript. No framework, no build step, no dependencies. Open `index.html` and everything just runs.
+Nine browser games, including two real 3D games built with Three.js and WebGL. No build step. Open `index.html` and everything just runs.
 
 **Live demo:** https://shisht04.github.io/arcade-lab/
 
@@ -8,6 +8,10 @@ Five browser games I built with plain HTML, CSS and JavaScript. No framework, no
 
 | Game | What it shows |
 | --- | --- |
+| Neon Rush 3D | Three.js endless runner: lane switching, jumping, sliding, coin pickups, speed ramp |
+| Stack Tower 3D | Three.js timing game: block trimming, falling cut pieces, rising camera |
+| Neon Dash | One-button jumper: gravity, rotation, obstacle patterns, particles |
+| Turbo Racer | Pseudo-3D road rendering, curves, traffic, near-miss bonuses |
 | Neon Snake | Canvas game loop, grid state, speed ramp, timed bonus food |
 | Breakout | Ball and paddle collision, angle control off the paddle, particles, levels |
 | 2048 | Tile slide and merge logic using board rotation, win and lose detection |
@@ -16,8 +20,8 @@ Five browser games I built with plain HTML, CSS and JavaScript. No framework, no
 
 ## Why I built it this way
 
-- **Vanilla JS on purpose.** Anyone reviewing the code can read the actual game logic without digging through framework boilerplate.
-- **Three files total.** `index.html`, `style.css`, `app.js`. That keeps hosting free and makes the repo easy to review.
+- **Readable game logic.** The 3D games use Three.js for rendering, but all gameplay state and rules are plain JavaScript anyone can follow.
+- **Four small files.** `index.html`, `style.css`, `app.js`, `games2.js`. That keeps hosting free and makes the repo easy to review.
 - **Phone friendly.** Touch controls, swipe support and responsive boards, since portfolio links usually get opened on mobile first.
 - **High scores persist** in `localStorage`. Nothing is sent to a server.
 

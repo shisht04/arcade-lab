@@ -4,7 +4,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("arcade-" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("arcade-" + k, JSON.stringify(v)); } catch {} }
 };
-let activeGame = "snake";
+let activeGame = "runner";
 document.querySelectorAll(".pick").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".pick").forEach((b) => b.classList.toggle("active", b === btn));
