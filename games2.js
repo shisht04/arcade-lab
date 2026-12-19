@@ -15,11 +15,11 @@ if (!has3D) {
 
 /* ---------------- Neon Rush 3D (Three.js endless runner) ---------------- */
 const runner = (() => {
-  if (!has3D) return { act() {} };
+  if (!has3D) return { act() {}, fit() {} };
   const wrap = $("run-wrap");
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x070b16);
-  scene.fog = new THREE.Fog(0x070b16, 18, 62);
+  scene.background = new THREE.Color(0x0d1830);
+  scene.fog = new THREE.Fog(0x0d1830, 20, 68);
   const camera = new THREE.PerspectiveCamera(62, wrap.clientWidth / wrap.clientHeight, 0.1, 120);
   camera.position.set(0, 5.2, 8.5);
   camera.lookAt(0, 1.2, -8);
@@ -36,7 +36,7 @@ const runner = (() => {
   // Track
   const track = new THREE.Mesh(
     new THREE.BoxGeometry(8.4, 0.2, 130),
-    new THREE.MeshStandardMaterial({ color: 0x141c2c })
+    new THREE.MeshStandardMaterial({ color: 0x22345a })
   );
   track.position.set(0, -0.1, -45); scene.add(track);
   const strips = [];
@@ -218,7 +218,7 @@ const runner = (() => {
     if (playing) raf = requestAnimationFrame(loop);
   }
   $("run-start").addEventListener("click", () => {
-    reset(); playing = true; lastT = performance.now();
+    fit(); reset(); playing = true; lastT = performance.now();
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     $("run-status").textContent = "Go. Red means jump, yellow means slide, purple means move.";
   });
@@ -232,25 +232,30 @@ const runner = (() => {
     renderer.setSize(wrap.clientWidth, wrap.clientHeight);
     if (!playing) renderFrame();
   });
-  reset(); renderFrame();
-  return { act };
+  function fit() {
+    const w = wrap.clientWidth || 680, h = wrap.clientHeight || 420;
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h); renderFrame();
+  }
+  reset(); fit();
+  return { act, fit };
 })();
 
 /* ---------------- Stack Tower 3D (Three.js) ---------------- */
 const stackGame = (() => {
-  if (!has3D) return { drop() {} };
+  if (!has3D) return { drop() {}, fit() {} };
   const wrap = $("stack-wrap");
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0b1020);
   scene.fog = new THREE.Fog(0x0b1020, 26, 60);
-  const aspect = wrap.clientWidth / wrap.clientHeight;
+  const aspect = (wrap.clientWidth || 680) / (wrap.clientHeight || 420);
   const view = 9;
   const camera = new THREE.OrthographicCamera(-view * aspect, view * aspect, view, -view, 0.1, 100);
   camera.position.set(14, 13, 14);
   camera.lookAt(0, 2, 0);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  renderer.setSize(wrap.clientWidth || 680, wrap.clientHeight || 420);
   wrap.appendChild(renderer.domElement);
   scene.add(new THREE.AmbientLight(0xffffff, 0.6));
   const sun = new THREE.DirectionalLight(0xffffff, 0.85);
@@ -370,7 +375,7 @@ const stackGame = (() => {
   }
   function animateFall() { lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
   $("stack-start").addEventListener("click", () => {
-    reset(); playing = true; lastT = performance.now();
+    fit(); reset(); playing = true; lastT = performance.now();
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     $("stack-status").textContent = "Drop it when it lines up.";
   });
@@ -384,8 +389,14 @@ const stackGame = (() => {
     renderer.setSize(wrap.clientWidth, wrap.clientHeight);
     if (!playing) renderFrame();
   });
+  function fit() {
+    const w = wrap.clientWidth || 680, h = wrap.clientHeight || 420, a = w / h;
+    camera.left = -view * a; camera.right = view * a;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h); renderFrame();
+  }
   reset();
-  return { drop };
+  return { drop, fit };
 })();
 
 /* ---------------- Neon Dash (one-button jumper) ---------------- */
@@ -714,4 +725,13 @@ document.addEventListener("keyup", (e) => {
   if (k === "ArrowLeft" || k === "a" || k === "A") racerGame.keys.left = false;
   if (k === "ArrowRight" || k === "d" || k === "D") racerGame.keys.right = false;
   if (k === "ArrowUp" || k === "w" || k === "W") racerGame.keys.up = false;
+});
+
+document.querySelectorAll(".pick").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    setTimeout(() => {
+      if (btn.dataset.game === "runner") runner.fit();
+      if (btn.dataset.game === "stack") stackGame.fit();
+    }, 60);
+  });
 });
