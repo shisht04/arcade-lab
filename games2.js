@@ -262,9 +262,9 @@ const stackGame = (() => {
   const grid = new THREE.GridHelper(26, 26, 0x3fb950, 0x2a3a5c);
   grid.position.y = -0.48; scene.add(grid);
 
-  const H = 0.9, RANGE = 6.2;
+  const H = 0.9, RANGE = 5.4;
   let blocks = [], falling = [], moving = null, axis = "x", dirSign = 1,
-      speed = 3.2, playing = false, raf = null, lastT = 0, camY = 2;
+      speed = 2.7, playing = false, preview = true, raf = null, lastT = 0, camY = 2;
   $("stack-best").textContent = store.get("stack-best", 0);
   const colorFor = (i) => new THREE.Color().setHSL((0.36 + i * 0.022) % 1, 0.62, 0.52);
   function makeBlock(w, d, x, y, z, i) {
@@ -283,11 +283,15 @@ const stackGame = (() => {
     const i = blocks.length;
     const mesh = makeBlock(top.w, top.d, top.x, top.y + H, top.z, i);
     if (axis === "x") mesh.position.x = -RANGE; else mesh.position.z = -RANGE;
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(mesh.geometry),
+      new THREE.LineBasicMaterial({ color: 0xffffff }));
+    mesh.add(edges);
     moving = { mesh, w: top.w, d: top.d };
     dirSign = 1;
   }
   function reset() {
-    clearAll(); axis = "x"; speed = 3.2; camY = 2;
+    clearAll(); axis = "x"; speed = 2.7; camY = 2; preview = true;
     const base = makeBlock(4.6, 4.6, 0, 0, 0, 0);
     blocks.push({ mesh: base, w: 4.6, d: 4.6, x: 0, y: 0, z: 0 });
     spawnMoving(); sync(); renderFrame();
@@ -308,7 +312,7 @@ const stackGame = (() => {
     const overlap = size - Math.abs(delta);
     if (overlap <= 0.02) {
       falling.push({ mesh: m.mesh, vy: 0, spin: dirSign * 1.6 });
-      moving = null; playing = false;
+      moving = null; playing = false; preview = false;
       $("stack-status").textContent =
         `Missed completely. Tower height ${blocks.length - 1}. Press Start to rebuild.`;
       animateFall();
@@ -360,8 +364,10 @@ const stackGame = (() => {
   }
   function renderFrame() { renderer.render(scene, camera); }
   function loop(t) {
-    const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016); lastT = t;
-    if (playing && moving) {
+    let dt = (t - lastT) / 1000;
+    if (!isFinite(dt) || dt <= 0) dt = 0.016;
+    dt = Math.min(0.05, dt); lastT = t;
+    if ((playing || preview) && moving) {
       const p = moving.mesh.position;
       if (axis === "x") { p.x += dirSign * speed * dt; if (Math.abs(p.x) > RANGE) dirSign *= -1; }
       else { p.z += dirSign * speed * dt; if (Math.abs(p.z) > RANGE) dirSign *= -1; }
@@ -372,24 +378,16 @@ const stackGame = (() => {
     camera.position.set(10.5, camY + 6.5, 10.5);
     camera.lookAt(0, camY, 0);
     renderFrame();
-    if (playing || falling.length) raf = requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
   }
   function animateFall() { lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
   $("stack-start").addEventListener("click", () => {
-    fit(); reset(); playing = true; lastT = performance.now();
-    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    fit(); reset(); preview = false; playing = true; lastT = performance.now();
     $("stack-status").textContent = "Drop it when it lines up.";
   });
   $("stack-drop").addEventListener("click", drop);
   wrap.addEventListener("pointerdown", drop);
-  window.addEventListener("resize", () => {
-    if (!wrap.clientWidth) return;
-    const a = wrap.clientWidth / wrap.clientHeight;
-    camera.left = -view * a; camera.right = view * a;
-    camera.updateProjectionMatrix();
-    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-    if (!playing) renderFrame();
-  });
+  window.addEventListener("resize", () => { if (wrap.clientWidth) fit(); });
   function fit() {
     const w = wrap.clientWidth || 680, h = wrap.clientHeight || 420;
     camera.aspect = w / h;
@@ -397,6 +395,8 @@ const stackGame = (() => {
     renderer.setSize(w, h); renderFrame();
   }
   reset();
+  lastT = performance.now();
+  raf = requestAnimationFrame(loop);
   return { drop, fit };
 })();
 
