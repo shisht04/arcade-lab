@@ -246,20 +246,21 @@ const stackGame = (() => {
   if (!has3D) return { drop() {}, fit() {} };
   const wrap = $("stack-wrap");
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b1020);
-  scene.fog = new THREE.Fog(0x0b1020, 26, 60);
+  scene.background = new THREE.Color(0x16233f);
+  scene.fog = new THREE.Fog(0x16233f, 30, 70);
   const aspect = (wrap.clientWidth || 680) / (wrap.clientHeight || 420);
-  const view = 9;
-  const camera = new THREE.OrthographicCamera(-view * aspect, view * aspect, view, -view, 0.1, 100);
-  camera.position.set(14, 13, 14);
-  camera.lookAt(0, 2, 0);
+  const camera = new THREE.PerspectiveCamera(48, aspect, 0.1, 120);
+  camera.position.set(10.5, 8.5, 10.5);
+  camera.lookAt(0, 1.2, 0);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(wrap.clientWidth || 680, wrap.clientHeight || 420);
   wrap.appendChild(renderer.domElement);
   scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 0.85);
+  const sun = new THREE.DirectionalLight(0xffffff, 0.95);
   sun.position.set(6, 14, 4); scene.add(sun);
+  const grid = new THREE.GridHelper(26, 26, 0x3fb950, 0x2a3a5c);
+  grid.position.y = -0.48; scene.add(grid);
 
   const H = 0.9, RANGE = 6.2;
   let blocks = [], falling = [], moving = null, axis = "x", dirSign = 1,
@@ -268,7 +269,7 @@ const stackGame = (() => {
   const colorFor = (i) => new THREE.Color().setHSL((0.36 + i * 0.022) % 1, 0.62, 0.52);
   function makeBlock(w, d, x, y, z, i) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d),
-      new THREE.MeshStandardMaterial({ color: colorFor(i), roughness: 0.45 }));
+      new THREE.MeshStandardMaterial({ color: colorFor(i), emissive: colorFor(i).multiplyScalar(0.28), roughness: 0.45 }));
     m.position.set(x, y, z); scene.add(m); return m;
   }
   function clearAll() {
@@ -368,7 +369,7 @@ const stackGame = (() => {
     stepFalling(dt);
     const topY = blocks.length ? blocks[blocks.length - 1].y : 0;
     camY += ((topY + 2) - camY) * Math.min(1, dt * 3.5);
-    camera.position.set(14, camY + 11, 14);
+    camera.position.set(10.5, camY + 6.5, 10.5);
     camera.lookAt(0, camY, 0);
     renderFrame();
     if (playing || falling.length) raf = requestAnimationFrame(loop);
@@ -390,8 +391,8 @@ const stackGame = (() => {
     if (!playing) renderFrame();
   });
   function fit() {
-    const w = wrap.clientWidth || 680, h = wrap.clientHeight || 420, a = w / h;
-    camera.left = -view * a; camera.right = view * a;
+    const w = wrap.clientWidth || 680, h = wrap.clientHeight || 420;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h); renderFrame();
   }
