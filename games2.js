@@ -23,7 +23,7 @@ const runner = (() => {
   const camera = new THREE.PerspectiveCamera(62, wrap.clientWidth / wrap.clientHeight, 0.1, 120);
   camera.position.set(0, 5.2, 8.5);
   camera.lookAt(0, 1.2, -8);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(wrap.clientWidth, wrap.clientHeight);
   wrap.appendChild(renderer.domElement);
@@ -253,7 +253,7 @@ const stackGame = (() => {
   const camera = new THREE.OrthographicCamera(-view * aspect, view * aspect, view, -view, 0.1, 100);
   camera.position.set(14, 13, 14);
   camera.lookAt(0, 2, 0);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(wrap.clientWidth || 680, wrap.clientHeight || 420);
   wrap.appendChild(renderer.domElement);
